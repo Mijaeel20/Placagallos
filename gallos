@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro de Gallos</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f9fb;
+        color: #333;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #2c3e50;
+    }
+    .input-section {
+        margin: 20px 0;
+    }
+    input {
+        padding: 10px;
+        font-size: 16px;
+        width: 200px;
+    }
+    button {
+        padding: 10px 15px;
+        font-size: 16px;
+        margin-left: 5px;
+        cursor: pointer;
+        background-color: #3498db;
+        border: none;
+        color: white;
+        border-radius: 5px;
+    }
+    button:hover {
+        background-color: #2980b9;
+    }
+    .volver-btn {
+        background-color: #95a5a6;
+    }
+    .volver-btn:hover {
+        background-color: #7f8c8d;
+    }
+    .result {
+        margin-top: 20px;
+        text-align: left;
+        display: inline-block;
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .result strong {
+        color: #2c3e50;
+    }
+</style>
+</head>
+<body>
+
+<h1>Registro de Gallos</h1>
+
+<div id="search-section" class="input-section">
+    <input type="text" id="placaInput" placeholder="Ingrese número de placa">
+    <button onclick="buscar()">Buscar</button>
+</div>
+
+<div id="result-section" style="display:none;">
+    <div class="result" id="result"></div>
+    <br><br>
+    <button class="volver-btn" onclick="volver()">Volver</button>
+</div>
+
+<script>
+// =======================
+// DATOS DE EJEMPLO
+// Reemplaza estos datos con los tuyos reales
+// Formato: placa, nombre, padre, madre (padre y madre son placas)
+// =======================
+const gallos = [
+    { placa: "14470", nombre: "Gallo", padre: "12534", madre: "8086" },
+    { placa: "12534", nombre: "Goliat", padre: "", madre: "" },
+    { placa: "8086", nombre: "Colombianito", padre: "1965", madre: "723" },
+    { placa: "1965", nombre: "892AL", padre: "3367", madre: "" },
+    { placa: "723", nombre: "Pablo", padre: "", madre: "1857" },
+    { placa: "3367", nombre: "Hanly", padre: "", madre: "" },
+    { placa: "1857", nombre: "Teniente", padre: "", madre: "" }
+];
+
+// Función para buscar un gallo por placa
+function buscar() {
+    const placa = document.getElementById("placaInput").value.trim();
+    if (!placa) {
+        alert("Por favor, ingrese un número de placa");
+        return;
+    }
+
+    const gallo = gallos.find(g => g.placa === placa);
+    if (!gallo) {
+        mostrarResultado("No registrado");
+        return;
+    }
+
+    // Función auxiliar para obtener datos por placa
+    const get = (placa) => gallos.find(g => g.placa === placa) || { placa: "", nombre: "No registrado", padre: "", madre: "" };
+
+    // Padres
+    const padre = get(gallo.padre);
+    const madre = get(gallo.madre);
+
+    // Abuelos paternos
+    const abueloP = get(padre.padre);
+    const abuelaP = get(padre.madre);
+
+    // Abuelos maternos
+    const abueloM = get(madre.padre);
+    const abuelaM = get(madre.madre);
+
+    // Bisabuelos paternos
+    const bisabueloPP = get(abueloP.padre);
+    const bisabuelaPP = get(abueloP.madre);
+
+    const bisabueloPM = get(abuelaP.padre);
+    const bisabuelaPM = get(abuelaP.madre);
+
+    // Bisabuelos maternos
+    const bisabueloMP = get(abueloM.padre);
+    const bisabuelaMP = get(abueloM.madre);
+
+    const bisabueloMM = get(abuelaM.padre);
+    const bisabuelaMM = get(abuelaM.madre);
+
+    const html = `
+        <strong>Gallo:</strong> ${gallo.nombre} (${gallo.placa})<br>
+        <strong>Padre:</strong> ${padre.nombre} (${padre.placa})<br>
+        <strong>Madre:</strong> ${madre.nombre} (${madre.placa})<br><br>
+
+        <strong>Abuelo paterno:</strong> ${abueloP.nombre} (${abueloP.placa})<br>
+        <strong>Abuela paterna:</strong> ${abuelaP.nombre} (${abuelaP.placa})<br>
+        <strong>Abuelo materno:</strong> ${abueloM.nombre} (${abueloM.placa})<br>
+        <strong>Abuela materna:</strong> ${abuelaM.nombre} (${abuelaM.placa})<br><br>
+
+        <strong>Bisabuelo paterno del padre:</strong> ${bisabueloPP.nombre} (${bisabueloPP.placa})<br>
+        <strong>Bisabuela paterna del padre:</strong> ${bisabuelaPP.nombre} (${bisabuelaPP.placa})<br>
+        <strong>Bisabuelo materno del padre:</strong> ${bisabueloPM.nombre} (${bisabueloPM.placa})<br>
+        <strong>Bisabuela materno del padre:</strong> ${bisabuelaPM.nombre} (${bisabuelaPM.placa})<br>
+        <strong>Bisabuelo paterno de la madre:</strong> ${bisabueloMP.nombre} (${bisabueloMP.placa})<br>
+        <strong>Bisabuela paterno de la madre:</strong> ${bisabuelaMP.nombre} (${bisabuelaMP.placa})<br>
+        <strong>Bisabuelo materno de la madre:</strong> ${bisabueloMM.nombre} (${bisabueloMM.placa})<br>
+        <strong>Bisabuela materno de la madre:</strong> ${bisabuelaMM.nombre} (${bisabuelaMM.placa})<br>
+    `;
+
+    mostrarResultado(html);
+}
+
+// Mostrar resultados y cambiar de vista
+function mostrarResultado(html) {
+    document.getElementById("search-section").style.display = "none";
+    document.getElementById("result-section").style.display = "block";
+    document.getElementById("result").innerHTML = html;
+}
+
+// Volver a la búsqueda
+function volver() {
+    document.getElementById("placaInput").value = "";
+    document.getElementById("search-section").style.display = "block";
+    document.getElementById("result-section").style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
+
